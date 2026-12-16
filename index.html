@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -72,7 +71,6 @@
 </head>
 
 <body>
-
     <div class="game">
         <h1>Akasztófa játék</h1>
         <p>Találd ki a rejtett magyar szót!</p>
@@ -88,7 +86,32 @@
         <button id="restart">Új játék</button>
     </div>
 
+    <script>
+        // A játékban használható szavak
+        const words = [
+            "ALMA",
+            "KUTYA",
+            "ISKOLA",
+            "AUTÓ",
+            "MACSKA",
+            "BARACK",
+            "LABDA",
+            "NAP",
+            "VIRÁG"
+        ];
+
+        // Véletlenszerű szó kiválasztása
+        let selectedWord = "";
+
+        function chooseRandomWord() {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            selectedWord = words[randomIndex];
+        }
+
+        // A játék indítása
+        chooseRandomWord();
+
+        console.log("A kiválasztott szó:", selectedWord);
+    </script>
 </body>
 </html>
-
-
