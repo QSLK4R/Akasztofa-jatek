@@ -100,11 +100,14 @@
             "VIRÁG"
         ];
 
-        // Magyar ábécé betűi
+        // Magyar betűk
         const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVXYZ".split("");
 
         let selectedWord = "";
+        let guessedLetters = [];
+        let mistakes = 0;
 
+        // Véletlenszerű szó kiválasztása
         function chooseRandomWord() {
             const randomIndex = Math.floor(Math.random() * words.length);
             selectedWord = words[randomIndex];
@@ -113,22 +116,53 @@
         // Betűgombok létrehozása
         function createKeyboard() {
             const keyboard = document.getElementById("keyboard");
-
             keyboard.innerHTML = "";
 
             alphabet.forEach(function(letter) {
                 const button = document.createElement("button");
 
                 button.textContent = letter;
-                button.disabled = false;
+
+                button.addEventListener("click", function() {
+                    guessLetter(letter, button);
+                });
 
                 keyboard.appendChild(button);
             });
         }
 
+        // Betű ellenőrzése
+        function guessLetter(letter, button) {
+            if (guessedLetters.includes(letter)) {
+                return;
+            }
+
+            guessedLetters.push(letter);
+            button.disabled = true;
+
+            if (!selectedWord.includes(letter)) {
+                mistakes++;
+            }
+
+            updateGame();
+        }
+
+        // A szó megjelenítése
+        function updateGame() {
+            const wordElement = document.getElementById("word");
+
+            wordElement.textContent = selectedWord
+                .split("")
+                .map(function(letter) {
+                    return guessedLetters.includes(letter) ? letter : "_";
+                })
+                .join(" ");
+        }
+
         // Játék indítása
         chooseRandomWord();
         createKeyboard();
+        updateGame();
 
         console.log("A kiválasztott szó:", selectedWord);
     </script>
