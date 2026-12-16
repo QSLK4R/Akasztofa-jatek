@@ -182,7 +182,8 @@
 
             if (won) {
                 gameOver = true;
-                document.getElementById("message").textContent = "Gratulálok! Nyertél!";
+                document.getElementById("message").textContent =
+                    "Gratulálok! Nyertél!";
                 disableKeyboard();
             }
 
@@ -204,12 +205,24 @@
             });
         }
 
-        // Játék indítása
-        chooseRandomWord();
-        createKeyboard();
-        updateGame();
+        // Új játék indítása
+        function startGame() {
+            guessedLetters = [];
+            mistakes = 0;
+            gameOver = false;
 
-        console.log("A kiválasztott szó:", selectedWord);
+            document.getElementById("message").textContent = "";
+
+            chooseRandomWord();
+            createKeyboard();
+            updateGame();
+        }
+
+        // Új játék gomb eseménye
+        document.getElementById("restart").addEventListener("click", startGame);
+
+        // Első játék indítása
+        startGame();
     </script>
 </body>
 </html>
