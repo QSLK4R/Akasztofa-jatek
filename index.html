@@ -31,7 +31,7 @@
         #drawing {
             font-family: monospace;
             font-size: 20px;
-            white-space: pre-line;
+            white-space: pre;
             margin: 20px;
         }
 
@@ -103,6 +103,17 @@
         // Magyar betűk
         const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVXYZ".split("");
 
+        // Az akasztófa rajzának állapotai
+        const hangman = [
+            " +---+\n |   |\n     |\n     |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n     |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n |   |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|   |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|\\  |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|\\  |\n/    |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|\\  |\n/ \\  |\n     |\n========="
+        ];
+
         let selectedWord = "";
         let guessedLetters = [];
         let mistakes = 0;
@@ -147,7 +158,7 @@
             updateGame();
         }
 
-        // A szó megjelenítése
+        // A játék frissítése
         function updateGame() {
             const wordElement = document.getElementById("word");
 
@@ -157,6 +168,10 @@
                     return guessedLetters.includes(letter) ? letter : "_";
                 })
                 .join(" ");
+
+            document.getElementById("mistakes").textContent = mistakes;
+
+            document.getElementById("drawing").textContent = hangman[mistakes];
         }
 
         // Játék indítása
