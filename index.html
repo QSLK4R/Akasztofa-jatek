@@ -2,249 +2,227 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Akasztófa játék</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akasztófa játék</title>
 
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        text-align: center;
-        background: #202b3c;
-        color: white;
-        padding: 30px;
-    }
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #14213d;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 30px;
+        }
 
-    .game {
-        max-width: 500px;
-        margin: auto;
-        background: #304158;
-        padding: 30px;
-        border-radius: 15px;
-    }
+        .game {
+            background-color: #1f355e;
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 15px;
+        }
 
-    h1 {
-        color: #ffd166;
-    }
+        h1 {
+            color: #ffd166;
+        }
 
-    #word {
-        font-size: 32px;
-        letter-spacing: 10px;
-        margin: 30px;
-    }
+        #drawing {
+            font-family: monospace;
+            font-size: 20px;
+            white-space: pre;
+            margin: 20px;
+        }
 
-    #keyboard button {
-        margin: 4px;
-        padding: 12px;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        background: #ffd166;
-        font-weight: bold;
-    }
+        #word {
+            font-size: 30px;
+            letter-spacing: 8px;
+            margin: 25px;
+        }
 
-    #keyboard button:disabled {
-        background: #777;
-        color: white;
-        cursor: not-allowed;
-    }
+        #keyboard button,
+        #restart {
+            background-color: #ffd166;
+            color: #14213d;
+            border: none;
+            padding: 10px 14px;
+            margin: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
 
-    #message {
-        font-size: 20px;
-        margin: 20px;
-    }
+        button:hover {
+            background-color: #fca311;
+        }
 
-    #restart {
-        padding: 12px 25px;
-        background: #06d6a0;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 16px;
-    }
+        button:disabled {
+            background-color: #888;
+            cursor: not-allowed;
+        }
 
-    #drawing {
-        font-size: 24px;
-        white-space: pre;
-        line-height: 1.3;
-    }
-</style>
+        #message {
+            font-size: 20px;
+            margin: 20px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
 <body>
+    <div class="game">
+        <h1>Akasztófa játék</h1>
+        <p>Találd ki a rejtett magyar szót!</p>
 
-<div class="game">
-    <h1>🎮 Akasztófa játék</h1>
-    <p>Találd ki a rejtett magyar szót!</p>
+        <div id="drawing"></div>
+        <div id="word"></div>
 
-    <div id="drawing"></div>
+        <p>Hibás tippek: <span id="mistakes">0</span> / 6</p>
 
-    <div id="word"></div>
+        <div id="keyboard"></div>
+        <div id="message"></div>
 
-    <p>Hibás tippek: <span id="mistakes">0</span> / 6</p>
+        <button id="restart">Új játék</button>
+    </div>
 
-    <div id="keyboard"></div>
+    <script>
+        // A játékban használható szavak
+        const words = [
+            "ALMA",
+            "KUTYA",
+            "ISKOLA",
+            "AUTÓ",
+            "MACSKA",
+            "BARACK",
+            "LABDA",
+            "NAP",
+            "VIRÁG"
+        ];
 
-    <div id="message"></div>
+        // Magyar betűk
+        const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜVXYZ".split("");
 
-    <button id="restart" onclick="startGame()">
-        Új játék
-    </button>
-</div>
+        // Az akasztófa rajzának állapotai
+        const hangman = [
+            " +---+\n |   |\n     |\n     |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n     |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n |   |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|   |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|\\  |\n     |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|\\  |\n/    |\n     |\n=========",
+            " +---+\n |   |\n O   |\n/|\\  |\n/ \\  |\n     |\n========="
+        ];
 
-<script>
-const words = [
-    "ALMA",
-    "KUTYA",
-    "ISKOLA",
-    "AUTÓ",
-    "MACSKA",
-    "BARACK",
-    "SZÁMÍTÓGÉP",
-    "LABDA",
-    "NAP",
-    "VIRÁG"
-];
+        let selectedWord = "";
+        let guessedLetters = [];
+        let mistakes = 0;
+        let gameOver = false;
 
-const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVXYZ";
+        // Véletlenszerű szó kiválasztása
+        function chooseRandomWord() {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            selectedWord = words[randomIndex];
+        }
 
-const hangman = [
-` 
-    
-    
-    
-    
-`,
-`
-  |
-  |
-  |
-  |
-__|__
-`,
-`
-  +---+
-  |
-  |
-  |
-__|__
-`,
-`
-  +---+
-  |   |
-  |
-  |
-__|__
-`,
-`
-  +---+
-  |   |
-  O   |
-  |
-__|__
-`,
-`
-  +---+
-  |   |
-  O   |
- /|\\  |
-__|__
-`,
-`
-  +---+
-  |   |
-  O   |
- /|\\  |
- / \\  |
-__|__
-`
-];
+        // Betűgombok létrehozása
+        function createKeyboard() {
+            const keyboard = document.getElementById("keyboard");
+            keyboard.innerHTML = "";
 
-let selectedWord;
-let guessedLetters;
-let mistakes;
-let gameOver;
+            alphabet.forEach(function(letter) {
+                const button = document.createElement("button");
 
-function startGame() {
-    selectedWord = words[
-        Math.floor(Math.random() * words.length)
-    ];
+                button.textContent = letter;
 
-    guessedLetters = [];
-    mistakes = 0;
-    gameOver = false;
+                button.addEventListener("click", function() {
+                    guessLetter(letter, button);
+                });
 
-    document.getElementById("message").textContent = "";
+                keyboard.appendChild(button);
+            });
+        }
 
-    createKeyboard();
-    updateGame();
-}
+        // Betű ellenőrzése
+        function guessLetter(letter, button) {
+            if (gameOver || guessedLetters.includes(letter)) {
+                return;
+            }
 
-function createKeyboard() {
-    const keyboard = document.getElementById("keyboard");
-    keyboard.innerHTML = "";
+            guessedLetters.push(letter);
+            button.disabled = true;
 
-    for (let letter of alphabet) {
-        const button = document.createElement("button");
+            if (!selectedWord.includes(letter)) {
+                mistakes++;
+            }
 
-        button.textContent = letter;
+            updateGame();
+        }
 
-        button.onclick = () => guessLetter(letter, button);
+        // A játék frissítése
+        function updateGame() {
+            const wordElement = document.getElementById("word");
 
-        keyboard.appendChild(button);
-    }
-}
+            wordElement.textContent = selectedWord
+                .split("")
+                .map(function(letter) {
+                    return guessedLetters.includes(letter) ? letter : "_";
+                })
+                .join(" ");
 
-function guessLetter(letter, button) {
-    if (gameOver) return;
+            document.getElementById("mistakes").textContent = mistakes;
+            document.getElementById("drawing").textContent = hangman[mistakes];
 
-    button.disabled = true;
+            // Győzelem ellenőrzése
+            const won = selectedWord
+                .split("")
+                .every(function(letter) {
+                    return guessedLetters.includes(letter);
+                });
 
-    if (selectedWord.includes(letter)) {
-        guessedLetters.push(letter);
-    } else {
-        mistakes++;
-    }
+            if (won) {
+                gameOver = true;
+                document.getElementById("message").textContent =
+                    "Gratulálok! Nyertél!";
+                disableKeyboard();
+            }
 
-    updateGame();
-}
+            // Vereség ellenőrzése
+            if (mistakes >= 6) {
+                gameOver = true;
+                document.getElementById("message").textContent =
+                    "Vesztettél! A keresett szó: " + selectedWord;
+                disableKeyboard();
+            }
+        }
 
-function updateGame() {
-    document.getElementById("word").textContent =
-        selectedWord.split("").map(letter =>
-            guessedLetters.includes(letter) ? letter : "_"
-        ).join(" ");
+        // Betűgombok letiltása
+        function disableKeyboard() {
+            const buttons = document.querySelectorAll("#keyboard button");
 
-    document.getElementById("mistakes").textContent = mistakes;
+            buttons.forEach(function(button) {
+                button.disabled = true;
+            });
+        }
 
-    document.getElementById("drawing").textContent =
-        hangman[mistakes];
+        // Új játék indítása
+        function startGame() {
+            guessedLetters = [];
+            mistakes = 0;
+            gameOver = false;
 
-    if (selectedWord.split("").every(letter =>
-        guessedLetters.includes(letter)
-    )) {
-        document.getElementById("message").textContent =
-            "Gratulálok! Nyertél!";
-        gameOver = true;
-        disableKeyboard();
-    }
+            document.getElementById("message").textContent = "";
 
-    if (mistakes >= 6) {
-        document.getElementById("message").textContent =
-            "Sajnos vesztettél! A szó: " + selectedWord;
-        gameOver = true;
-        disableKeyboard();
-    }
-}
+            chooseRandomWord();
+            createKeyboard();
+            updateGame();
+        }
 
-function disableKeyboard() {
-    document.querySelectorAll("#keyboard button").forEach(button => {
-        button.disabled = true;
-    });
-}
+        // Új játék gomb eseménye
+        document.getElementById("restart").addEventListener("click", startGame);
 
-startGame();
-</script>
-
+        // Első játék indítása
+        startGame();
+    </script>
 </body>
 </html>
