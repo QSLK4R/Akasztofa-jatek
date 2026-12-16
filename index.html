@@ -100,7 +100,9 @@
             "VIRÁG"
         ];
 
-        // Véletlenszerű szó kiválasztása
+        // Magyar ábécé betűi
+        const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVXYZ".split("");
+
         let selectedWord = "";
 
         function chooseRandomWord() {
@@ -108,8 +110,25 @@
             selectedWord = words[randomIndex];
         }
 
-        // A játék indítása
+        // Betűgombok létrehozása
+        function createKeyboard() {
+            const keyboard = document.getElementById("keyboard");
+
+            keyboard.innerHTML = "";
+
+            alphabet.forEach(function(letter) {
+                const button = document.createElement("button");
+
+                button.textContent = letter;
+                button.disabled = false;
+
+                keyboard.appendChild(button);
+            });
+        }
+
+        // Játék indítása
         chooseRandomWord();
+        createKeyboard();
 
         console.log("A kiválasztott szó:", selectedWord);
     </script>
