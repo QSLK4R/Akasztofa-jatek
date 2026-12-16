@@ -101,7 +101,7 @@
         ];
 
         // Magyar betűk
-        const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVXYZ".split("");
+        const alphabet = "AÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜVXYZ".split("");
 
         // Az akasztófa rajzának állapotai
         const hangman = [
@@ -117,6 +117,7 @@
         let selectedWord = "";
         let guessedLetters = [];
         let mistakes = 0;
+        let gameOver = false;
 
         // Véletlenszerű szó kiválasztása
         function chooseRandomWord() {
@@ -144,7 +145,7 @@
 
         // Betű ellenőrzése
         function guessLetter(letter, button) {
-            if (guessedLetters.includes(letter)) {
+            if (gameOver || guessedLetters.includes(letter)) {
                 return;
             }
 
@@ -170,8 +171,37 @@
                 .join(" ");
 
             document.getElementById("mistakes").textContent = mistakes;
-
             document.getElementById("drawing").textContent = hangman[mistakes];
+
+            // Győzelem ellenőrzése
+            const won = selectedWord
+                .split("")
+                .every(function(letter) {
+                    return guessedLetters.includes(letter);
+                });
+
+            if (won) {
+                gameOver = true;
+                document.getElementById("message").textContent = "Gratulálok! Nyertél!";
+                disableKeyboard();
+            }
+
+            // Vereség ellenőrzése
+            if (mistakes >= 6) {
+                gameOver = true;
+                document.getElementById("message").textContent =
+                    "Vesztettél! A keresett szó: " + selectedWord;
+                disableKeyboard();
+            }
+        }
+
+        // Betűgombok letiltása
+        function disableKeyboard() {
+            const buttons = document.querySelectorAll("#keyboard button");
+
+            buttons.forEach(function(button) {
+                button.disabled = true;
+            });
         }
 
         // Játék indítása
